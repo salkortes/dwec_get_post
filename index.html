@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Fetch GET y POST - Tareas</title>  <!-- Hago un documento sencillo en html con todo incrustado para que se pueda realizar el intento-->
+  <style> *{background-color:cadetblue ;color: aqua ; font-family: 'Lucida Sans', 'Lucida Sans Regular', 'Lucida Grande', 'Lucida Sans Unicode', Geneva, Verdana, sans-serif;}</style>
+</head>
+<body>
+
+  <h1>Gestión de tareas</h1>
+
+  <!-- Creamos una UnorderedList que nos devuelva el orden del array -->
+  <h2>Tareas existentes</h2>
+  <ul id="listaTareas"></ul>
+
+  <!-- Defino el id del formulario para usarlo más adelante (línea 51)-->
+  <h2>Añadir nueva tarea</h2>
+  <form id="formTarea">
+    <input type="text" id="tituloTarea" placeholder="Título de la tarea" required>
+    <button type="submit">Añadir tarea</button>
+  </form>
+
+  <script>
+    /* PARTE 1: GET */
+
+    function obtenerTareas() { // Declaro la función de obtención
+      fetch("https://jsonplaceholder.typicode.com/todos") // Fetch/colgar. Le indico la URL a la que ataco (si me piden puerto, también)
+        .then(function (respuesta) { // ENTONCES, devuelvo la función respuesta
+          return respuesta.json(); // elaborada con el contenido del propio json
+        }) // No hay método, por lo que si no lo hay --> es un get (consulta)
+        .then(function (tareas) {
+          const lista = document.querySelector("#listaTareas"); // selecciono lista de tareas para agruparlo
+
+          
+          tareas.slice(0, 10).forEach(function (tarea) { // Mostramos solo 10 para no saturar
+            const li = document.createElement("li"); 
+            li.textContent = // concatenamos las tareas que nos vuelque
+              tarea.title + " - " + (tarea.completed ? "Completada" : "Pendiente"); // contemplamos todos los estados que puede haber
+            lista.appendChild(li);
+          });
+        })
+        .catch(function (error) {
+          console.error("Error al obtener tareas:", error); // Por si acaso, cubrimos la posibilidad de que haya errores
+        });
+    }
+
+    obtenerTareas(); // Siempre terminaré 
+
+    /* PARTE 2: POST */
+
+    const formulario = document.querySelector("#formTarea");  // seleccionamos el elemento #formTarea
+
+    formulario.addEventListener("submit", function (event) { // si hay Sumnit...
+      event.preventDefault();// ... no se enviará solo por defecto.
+
+      const titulo = document.querySelector("#tituloTarea").value;
+
+      fetch("https://jsonplaceholder.typicode.com/todos", { // Colgamos en la URL
+        method: "POST", // Importantísimo. EL método POST --> ENVIA DATOS
+        headers: {
+          "Content-Type": "application/json" // Indicamos qué tipo de documento con headers y body
+        },
+        body: JSON.stringify({
+          title: titulo, // contemplamos los valores que queremos meter
+          completed: false // en ambos campos
+        })
+      })
+      .then(function (respuesta) { // si todo ok , respondemos
+        return respuesta.json();
+      })
+      .then(function (tareaNueva) { // se añade la tarea nueva
+        const lista = document.querySelector("#listaTareas");
+        const li = document.createElement("li");
+        li.textContent = tareaNueva.title + " - Pendiente"; // en mi lógica, creía necesaria la "dualidad de añadir la opción al usuario de Pendiente/Hecha", pero he entendido que debe ser así por defecto, según la literalidad del enunciado
+        lista.appendChild(li);
+
+        formulario.reset(); // si todo ok y se envia, reseteamos el formulario
+      })
+      .catch(function (error) { // catchearemos los errores que pueda haber
+        console.error("Error al añadir tarea:", error);
+      }); // Damos feedback al usuario ¡Es lo único que tiene!
+    });
+  </script>
+
+</body>
+</html>
